@@ -9,7 +9,7 @@ router = APIRouter()
 
 @router.post("/books/", response_model=BookRead)
 async def create_book(book: BookCreate, session: AsyncSession = Depends(get_session)):
-    stmt = insert(Book).values(**book.dict()).returning(Book)
+    stmt = insert(Book).values(**book.model_dump()).returning(Book)
     result = await session.execute(stmt)
     await session.commit()
     created_book = result.scalar_one()

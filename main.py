@@ -1,22 +1,20 @@
+from contextlib import asynccontextmanager
+import time
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+from dependencies.db import engine
 from routers import books
-from contextlib import asynccontextmanager
-from datetime import datetime
-import time
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Код при запуске
-    with open("state.txt", "a", encoding="utf-8") as f:
-        f.write(f"🚀 START at {datetime.now()}\n")
-
-    yield  # ⬅️ Переход к обработке запросов
-
-    # Код при завершении
-    with open("state.txt", "a", encoding="utf-8") as f:
-        f.write(f"🛑 SHUTDOWN at {datetime.now()}\n")
+    try:
+        yield
+    finally:
+        await engine.dispose()
 
 app = FastAPI(lifespan=lifespan)
 
